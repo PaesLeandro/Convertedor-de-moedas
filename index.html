@@ -24,21 +24,25 @@
         <label for="amount">valor</label>
         <input type="text" name="amount" id="amount" placeholder="0" required />
 
-        <label for="currency">moeda</label>
-        <select name="currency" id="currency" required>
-          <option value="" disabled selected hidden>Selecione a moeda</option>
-          <option value="USD">Dólar Americano</option>
+        <label for="from-currency">De:</label>
+        <select name="from-currency" id="from-currency"> <option value="USD">Dólar Americano</option>
           <option value="EUR">Euro</option>
           <option value="GBP">Libra Esterlina</option>
+          <option value="BRL" selected>Real Brasileiro</option>
         </select>
 
-        <button type="submit">Converter em reais</button>
+        <label for="to-currency">Para:</label>
+        <select name="to-currency" id="to-currency"> <option value="USD" selected>Dólar Americano</option>
+            <option value="EUR">Euro</option>
+            <option value="GBP">Libra Esterlina</option>
+            <option value="BRL">Real Brasileiro</option>
+        </select>
+        <button type="submit">Converter</button>
+        <div id="resultado-conversao" style="margin-top:2rem; text-align:center;">
+          <span id="description">US$ 1 = R$ 4,86</span>
+          <h1 id="result">486,00 Reais</h1>
+        </div>
       </form>
-
-      <footer>
-        <span id="description">US$ 1 = R$ 4,86</span>
-        <h1 id="result">486,00 Reais</h1>
-      </footer>
     </main>
 
   <script src="scripts.js"></script>

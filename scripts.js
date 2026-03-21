@@ -1,76 +1,102 @@
-// Cotação de moedas do dia.
-const USD = 5.20;
-const EUR = 6.10;
-const GBP = 7.20;
 
-// Obtendo os elementos do formulário.
 const form = document.querySelector("form");
 const amount = document.getElementById("amount");
-const currency = document.getElementById("currency");
-const footer = document.querySelector("main footer");
+const fromCurrency = document.getElementById("from-currency");
+const toCurrency = document.getElementById("to-currency");
 const description = document.getElementById("description");
 const result = document.getElementById("result");
 
-// Manipulando o input amount para receber somente números.
+// Impede letras no input
 amount.addEventListener("input", () => {
-    const hasCaractresRegex = /\D+/g;
-    amount.value = amount.value.replace(hasCaractresRegex, "");
+    amount.value = amount.value.replace(/\D+/g, "");
 });
 
-// Capturando o evento de submit do formulário.
-form.onsubmit = (event) => {
+form.onsubmit = async (event) => {
     event.preventDefault();
 
-    switch (currency.value) {
-        case "USD":
-            convertCurrency(amount.value, USD, "US$");
-            break;
-
-         case "EUR":
-            convertCurrency(amount.value, EUR, "€");
-            break;
-
-        case "GBP":
-            convertCurrency(amount.value, GBP, "£");
-            break;
+    if (!fromCurrency || !toCurrency) {
+        return alert("Erro: Verifique se os IDs 'from-currency' e 'to-currency' existem no seu HTML.");
     }
+
+    const from = fromCurrency.value;
+    const to = toCurrency.value;
+
+    if (from === to) {
+        return alert("Escolha moedas diferentes.");
+    }
+
+    await convertCurrency(amount.value, from, to);
 }
-
-
-// Função para converter a moeda.
-function convertCurrency(amount, price, symbol) {
+// Função de conversão de moedas
+async function convertCurrency(amountValue, from, to) {
     try {
-        // Exibindo a cotação da moeda selecionada.
-        description.textContent = `${symbol} 1 = ${formatCurrencyBRL(price)}`;
-
-        // Calculando o valor total da conversão.
-        let total = amount * price;
-
-        // Verifica se o resultado não é um número.
-        if (isNaN(total)) {
-            return alert("Por favor, digite um valor corretamente para converter.")
+        let price, descriptionText;
+        // Se uma das moedas for BRL, pode buscar direto
+        if (from === "BRL" || to === "BRL") {
+            const pair = from === "BRL" ? `${to}-BRL` : `${from}-BRL`;
+            const response = await fetch(`https://economia.awesomeapi.com.br/last/${pair}`);
+            const data = await response.json();
+            console.log("Resposta da API:", data);
+            const key = pair.replace("-", "");
+            if (!data[key]) throw new Error("Par não encontrado");
+            const bid = parseFloat(data[key].bid);
+            if (from === "BRL") {
+                // Real para outra moeda
+                price = 1 / bid;
+                descriptionText = `1 BRL = ${(1 / bid).toFixed(4)} ${to}`;
+            } else {
+                // Outra moeda para Real
+                price = bid;
+                descriptionText = `1 ${from} = ${bid.toFixed(4)} BRL`;
+            }
+        } else {
+            // Conversão entre moedas estrangeiras: USD → EUR, etc.
+            // Buscar ambas em relação ao BRL
+            const pairs = [`${from}-BRL`, `${to}-BRL`];
+            const response = await fetch(`https://economia.awesomeapi.com.br/last/${pairs.join(",")}`);
+            const data = await response.json();
+            const fromKey = `${from}BRL`;
+            const toKey = `${to}BRL`;
+            if (!data[fromKey] || !data[toKey]) throw new Error("Par não encontrado");
+            const fromBid = parseFloat(data[fromKey].bid);
+            const toBid = parseFloat(data[toKey].bid);
+            // Valor em BRL → valor na moeda de destino
+            price = fromBid / toBid;
+            descriptionText = `1 ${from} = ${(price).toFixed(4)} ${to}`;
         }
-        // Formatar o valor total.
-        total = formatCurrencyBRL(total).replace("R$", "");
 
-        // Exibir o resultado total.
-        result.textContent = `${total} Reais`;
-        
-
-        // Aplica a classe que exibe o footer para mostrar o resultado.
-       footer.classList.add("show-result")
-    } catch (error) {
-        // Remove a classe do footer ocultando ele da tela.
-        console.log(error);
-
-        footer.classList.remove("show-result");
-        alert("Não foi possível converter a moeda. Tente novamente mais tarde.");
-    }
+        const total = amountValue * price;
+            // Arredondar para duas casas decimais
+            const totalDuasCasas = Number(total).toFixed(2);
+            let valorFormatado;
+            try {
+                valorFormatado = Number(totalDuasCasas).toLocaleString('pt-BR', {
+                    style: 'currency',
+                    currency: to
+                });
+            } catch (e) {
+                valorFormatado = totalDuasCasas;
+            }
+            result.textContent = valorFormatado;
+            // Remover o alert, pois agora o resultado aparece corretamente abaixo do botão
+            // Ajustar cotação do dia para duas casas decimais
+            if (from === "BRL" || to === "BRL") {
+                // Se for BRL, pegar o bid usado
+                const cotacao = (from === "BRL") ? (1 / price) : price;
+                description.textContent = `1 ${from === "BRL" ? "BRL" : from} = ${cotacao.toFixed(2)} ${to === "BRL" ? "BRL" : to}`;
+            } else {
+                // Entre moedas estrangeiras
+                description.textContent = `1 ${from} = ${price.toFixed(2)} ${to}`;
+            }
+            console.log("Total calculado:", total, "price:", price);
+        } catch (error) {
+            console.error("Erro na API:", error);
+            alert("Conversão indisponível. Tente outro par de moedas.");
+        }
 }
 
-// Formata a moeda em Real Brasileiro.
+// Certifique-se de manter esta função no final do arquivo:
 function formatCurrencyBRL(value) {
-    // Converte para o número para utilizar o toLocaleString para formatar no padrão BRL.
     return Number(value).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL",
