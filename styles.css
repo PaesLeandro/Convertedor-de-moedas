@@ -23,23 +23,33 @@
 
 body {
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
+  padding: 1.5rem 1rem;
 
   background-image: url("./img/bg.png");
-  background-size: contain;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #0e0f25;
 
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
 
-  gap: 3.12rem;
+  gap: 2rem;
 
   color: #f1f2f6;
 }
 
+/* Ajusta logo sem precisar mexer no HTML */
+body > img {
+  width: 160px;
+  height: auto;
+}
+
 main {
-  width: 480px;
+  width: min(480px, 95vw);
   border-radius: 1.5rem;
 
   border: 1px solid #2f3279;
@@ -52,7 +62,7 @@ form {
   display: flex;
   flex-direction: column;
 
-  padding: 1.7rem 4rem;
+  padding: 1.5rem 2.75rem;
 }
 
 label {
@@ -158,11 +168,47 @@ footer h1 {
 }
 
 @media (max-width: 500px) {
+  body {
+    padding: 1rem 0.75rem;
+    gap: 1rem;
+  }
+
   main {
     width: 95%;
     border-radius: 5px;
   }
 
   form {
-    padding: 1.7rem;
+    padding: 1.2rem 1.25rem;
   }
+
+  label {
+    margin-top: 0.9rem;
+    margin-bottom: 0.35rem;
+  }
+
+  input,
+  select {
+    padding: 1rem 0.9rem;
+  }
+
+  button {
+    margin-top: 2rem;
+  }
+}
+
+@media (max-height: 720px) {
+  body {
+    gap: 1.25rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  form {
+    padding: 1.1rem 1.25rem;
+  }
+
+  button {
+    margin-top: 1.6rem;
+  }
+}

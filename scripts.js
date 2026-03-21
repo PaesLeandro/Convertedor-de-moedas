@@ -82,7 +82,7 @@ async function convertCurrency(amountValue, from, to) {
             // Ajustar cotação do dia para duas casas decimais
             if (from === "BRL" || to === "BRL") {
                 // Se for BRL, pegar o bid usado
-                const cotacao = (from === "BRL") ? (1 / price) : price;
+                const cotacao = price;
                 description.textContent = `1 ${from === "BRL" ? "BRL" : from} = ${cotacao.toFixed(2)} ${to === "BRL" ? "BRL" : to}`;
             } else {
                 // Entre moedas estrangeiras
