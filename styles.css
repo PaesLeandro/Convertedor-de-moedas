@@ -52,7 +52,7 @@ form {
   display: flex;
   flex-direction: column;
 
-  padding: 3.5rem 4rem;
+  padding: 1.7rem 4rem;
 }
 
 label {
@@ -141,10 +141,6 @@ footer {
   overflow-y: scroll;
 }
 
-.show-result {
-  /* display: block; não é mais necessário */
-}
-
 footer span {
   color: #7d8dec;
   font-size: 1rem;
@@ -160,3 +156,13 @@ footer h1 {
   line-height: 3rem;
   word-break: break-all;
 }
+
+@media (max-width: 500px) {
+  main {
+    width: 95%;
+    border-radius: 5px;
+  }
+
+  form {
+    padding: 1.7rem;
+  }
